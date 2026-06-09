@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SadakSaaf Admin — CMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'Inter',sans-serif;background:#030812;color:#e2e8f0;overflow:hidden;}
+
+
+.topbar{height:58px;background:#050e1f;border-bottom:1px solid #1a2d4a;display:flex;align-items:center;gap:14px;padding:0 24px;flex-shrink:0;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#dc2626,#7f1d1d);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-title{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.4px;}
+.logo-sub{font-size:9px;color:#3d5570;text-transform:uppercase;letter-spacing:1.5px;}
+.admin-badge{background:#1e3a5f;color:#60a5fa;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:0.5px;border:1px solid #2563eb44;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.save-indicator{font-size:11px;color:#22c55e;display:flex;align-items:center;gap:5px;opacity:0;transition:opacity .3s;}
+.save-indicator.show{opacity:1;}
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;border:none;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.btn-primary{background:#2563eb;color:#fff;}
+.btn-primary:hover{background:#1d4ed8;}
+.btn-danger{background:#7f1d1d;color:#fca5a5;border:1px solid #dc262644;}
+.btn-danger:hover{background:#991b1b;}
+.btn-ghost{background:transparent;color:#64748b;border:1px solid #1a2d4a;}
+.btn-ghost:hover{background:#1a2d4a;color:#e2e8f0;}
+.btn-success{background:#14532d;color:#86efac;border:1px solid #16a34a44;}
+.btn-success:hover{background:#166534;}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px;}
+
+.layout{display:flex;flex:1;overflow:hidden;height:calc(100vh - 58px);}
+
+.sidenav{width:220px;flex-shrink:0;background:#040c1a;border-right:1px solid #1a2d4a;display:flex;flex-direction:column;padding:16px 12px;}
+.sidenav-section{font-size:9px;font-weight:700;letter-spacing:1.5px;color:#2a4060;text-transform:uppercase;padding:0 8px;margin-bottom:6px;margin-top:16px;}
+.sidenav-section:first-child{margin-top:0;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:#4a6080;transition:all .15s;margin-bottom:2px;font-weight:500;}
+.nav-item:hover{background:#0c1a2e;color:#94a3b8;}
+.nav-item.active{background:#0f2040;color:#60a5fa;font-weight:600;}
+.nav-item .nav-icon{font-size:15px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:#dc2626;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;min-width:18px;text-align:center;}
+.nav-badge.amber{background:#d97706;}
+.nav-badge.green{background:#16a34a;}
+
+.main{flex:1;overflow-y:auto;padding:24px;}
+.main::-webkit-scrollbar{width:4px;}
+.main::-webkit-scrollbar-thumb{background:#1a2d4a;border-radius:2px;}
+
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.page-title{font-size:20px;font-weight:800;color:#f1f5f9;letter-spacing:-0.4px;}
+.page-sub{font-size:12px;color:#3d5570;margin-top:3px;font-family:'Inter',sans-serif;}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{background:#07101f;border:1px solid #1a2d4a;border-radius:12px;padding:16px 18px;}
+.stat-card-label{font-size:10px;color:#3d5570;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;}
+.stat-card-num{font-size:26px;font-weight:800;line-height:1;}
+.stat-card-sub{font-size:11px;color:#3d5570;margin-top:4px;}
+
+.table-wrap{background:#07101f;border:1px solid #1a2d4a;border-radius:12px;overflow:hidden;}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #111f30;}
+.table-title{font-size:13px;font-weight:700;color:#e2e8f0;}
+.table-search{position:relative;}
+.table-search input{background:#0c1a2e;border:1px solid #1a2d4a;border-radius:7px;padding:6px 10px 6px 30px;color:#e2e8f0;font-size:12px;font-family:'Inter',sans-serif;outline:none;width:200px;}
+.table-search input::placeholder{color:#3d5570;}
+.table-search input:focus{border-color:#3b82f6;}
+.table-search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#3d5570;font-size:13px;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:10px 16px;text-align:left;font-size:10px;font-weight:700;color:#3d5570;text-transform:uppercase;letter-spacing:.6px;background:#050d1a;border-bottom:1px solid #111f30;}
+tbody tr{border-bottom:1px solid #0d1a2e;transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#0a1525;}
+td{padding:12px 16px;font-size:12.5px;color:#cbd5e1;vertical-align:middle;}
+.status-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+.s-open{background:#052e16;color:#86efac;border:1px solid #16a34a33;}
+.s-caution{background:#431407;color:#fde68a;border:1px solid #d9770633;}
+.s-closed{background:#450a0a;color:#fca5a5;border:1px solid #dc262633;}
+.s-partial{background:#1e1a06;color:#fde68a;border:1px solid #ca8a0433;}
+.severity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.actions{display:flex;gap:6px;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:#07101f;border:1px solid #1e3a5f;border-radius:16px;width:620px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.6);}
+.modal::-webkit-scrollbar{width:4px;}
+.modal::-webkit-scrollbar-thumb{background:#1a2d4a;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #111f30;position:sticky;top:0;background:#07101f;z-index:10;}
+.modal-title{font-size:16px;font-weight:800;color:#f1f5f9;}
+.modal-close{width:30px;height:30px;border:1px solid #1a2d4a;border-radius:7px;background:transparent;color:#64748b;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:#1a2d4a;color:#fff;}
+.modal-body{padding:22px;}
+.modal-footer{padding:16px 22px;border-top:1px solid #111f30;display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#07101f;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid.full{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.6px;}
+.form-label .req{color:#dc2626;margin-left:2px;}
+.form-input{background:#0c1a2e;border:1.5px solid #1a2d4a;border-radius:8px;padding:9px 12px;color:#e2e8f0;font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;width:100%;}
+.form-input:focus{border-color:#3b82f6;}
+.form-input::placeholder{color:#3d5570;}
+select.form-input option{background:#07101f;}
+textarea.form-input{resize:vertical;min-height:80px;line-height:1.5;}
+.form-hint{font-size:10.5px;color:#2a4060;}
+.form-section{margin-bottom:20px;}
+.form-section-title{font-size:11px;font-weight:700;color:#3d5570;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #111f30;}
+
+/* HIGHWAY MANAGER */
+.hw-card{background:#050d1a;border:1.5px solid #111f30;border-radius:11px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.hw-color{width:4px;height:40px;border-radius:2px;flex-shrink:0;}
+.hw-info{flex:1;}
+.hw-name{font-size:14px;font-weight:700;color:#e2e8f0;font-family:'Mukta',sans-serif;}
+.hw-meta{font-size:11px;color:#3d5570;margin-top:2px;}
+.hw-status{flex-shrink:0;}
+.hw-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* ALERTS SECTION */
+.alert-card{background:#050d1a;border-left:3px solid;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;}
+.alert-card.red{border-color:#dc2626;}
+.alert-card.amber{border-color:#d97706;}
+.alert-card.green{border-color:#16a34a;}
+.alert-body{flex:1;}
+.alert-title{font-size:13px;font-weight:600;color:#e2e8f0;font-family:'Mukta',sans-serif;}
+.alert-meta{font-size:11px;color:#3d5570;margin-top:3px;}
+.alert-time{font-size:10px;color:#2a4060;flex-shrink:0;white-space:nowrap;}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid #111f30;margin-bottom:20px;}
+.tab{padding:10px 16px;font-size:13px;font-weight:600;color:#3d5570;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.tab:hover{color:#94a3b8;}
+.tab.active{color:#60a5fa;border-bottom-color:#2563eb;}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:#2a4060;}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-title{font-size:14px;font-weight:600;color:#3d5570;margin-bottom:6px;}
+.empty-sub{font-size:12px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:#07101f;border:1px solid #1e3a5f;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:#e2e8f0;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.34,1.1,.64,1);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:#16a34a44;}
+.toast.error{border-color:#dc262644;}
+</style>
+</head>
+<body style="display:flex;flex-direction:column;">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🛣️</div>
+    <div>
+      <div class="logo-title">SadakSaaf Nepal</div>
+      <div class="logo-sub">राजमार्ग स्थिति पोर्टल</div>
+    </div>
+  </div>
+  <div class="admin-badge">⚙️ ADMIN CMS</div>
+  <div class="topbar-right">
+    <div class="save-indicator" id="save-indicator">✅ Saved</div>
+    <button class="btn btn-ghost btn-sm" onclick="window.open('sadaksaaf-portal.html')">👁️ View Portal</button>
+    <button class="btn btn-primary btn-sm" onclick="exportData()">📤 Export JSON</button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDE NAV -->
+  <div class="sidenav">
+    <div class="sidenav-section">Dashboard</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">📊</span> Overview
+    </div>
+
+    <div class="sidenav-section">Manage</div>
+    <div class="nav-item" onclick="showPage('incidents',this)">
+      <span class="nav-icon">⚡</span> Incidents
+      <span class="nav-badge" id="nav-inc-count">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('highways',this)">
+      <span class="nav-icon">🛣️</span> Highways
+      <span class="nav-badge green" id="nav-hw-count">11</span>
+    </div>
+    <div class="nav-item" onclick="showPage('alerts',this)">
+      <span class="nav-icon">📢</span> Ticker Alerts
+      <span class="nav-badge amber" id="nav-alert-count">0</span>
+    </div>
+
+    <div class="sidenav-section">Tools</div>
+    <div class="nav-item" onclick="showPage('quickpost',this)">
+      <span class="nav-icon">⚡</span> Quick Post
+    </div>
+    <div class="nav-item" onclick="showPage('log',this)">
+      <span class="nav-icon">📋</span> Activity Log
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main-content">
+    <!-- content injected by JS -->
+  </div>
+</div>
+
+<!-- ADD/EDIT INCIDENT MODAL -->
+<div class="modal-overlay" id="incident-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add Incident</div>
+      <button class="modal-close" onclick="closeModal('incident-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="inc-edit-id">
+
+      <div class="form-section">
+        <div class="form-section-title">📍 Location</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Highway<span class="req">*</span></label>
+            <select class="form-input" id="inc-highway">
+              <option value="">Select highway...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity<span class="req">*</span></label>
+            <select class="form-input" id="inc-severity">
+              <option value="critical">🔴 Critical — Road Closed</option>
+              <option value="major">🟠 Major — Major Delay</option>
+              <option value="minor">🟡 Minor — Slow Traffic</option>
+              <option value="info">🔵 Info — Advisory</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">From Location<span class="req">*</span></label>
+            <input type="text" class="form-input" id="inc-from" placeholder="e.g. Dhulikhel">
+          </div>
+          <div class="form-group">
+            <label class="form-label">To Location</label>
+            <input type="text" class="form-input" id="inc-to" placeholder="e.g. Sindhuli (optional)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Exact KM Marker</label>
+            <input type="text" class="form-input" id="inc-km" placeholder="e.g. km 55">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Highway Status</label>
+            <select class="form-input" id="inc-hw-status">
+              <option value="">No change to highway status</option>
+              <option value="open">✅ Keep Open</option>
+              <option value="caution">⚠️ Set to Caution</option>
+              <option value="closed">🚫 Set to Closed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">📝 Details</div>
+        <div class="form-grid full">
+          <div class="form-group full">
+            <label class="form-label">Incident Type<span class="req">*</span></label>
+            <select class="form-input" id="inc-type">
+              <option value="landslide">🌊 Landslide / पहिरो</option>
+              <option value="flood">💧 Flood / बाढी</option>
+              <option value="roadblock">🚧 Road Block / अवरोध</option>
+              <option value="accident">🚗 Accident / दुर्घटना</option>
+              <option value="construction">🏗️ Construction / निर्माण</option>
+              <option value="bridge">🌉 Bridge Damage / पुल क्षति</option>
+              <option value="weather">⛈️ Weather / मौसम</option>
+              <option value="other">📌 Other / अन्य</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Description (Nepali)<span class="req">*</span></label>
+            <textarea class="form-input" id="inc-desc-np" placeholder="नेपालीमा विवरण लेख्नुहोस्..."></textarea>
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Description (English)</label>
+            <textarea class="form-input" id="inc-desc-en" placeholder="Write description in English..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">⏱️ Time & Resolution</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Reported At</label>
+            <input type="datetime-local" class="form-input" id="inc-time">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Est. Clearance Time</label>
+            <input type="datetime-local" class="form-input" id="inc-clearance">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reported By</label>
+            <input type="text" class="form-input" id="inc-reporter" placeholder="e.g. DoR Field Team, Police">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-input" id="inc-status">
+              <option value="active">🔴 Active</option>
+              <option value="monitoring">🟡 Monitoring</option>
+              <option value="clearing">🟠 Clearing in Progress</option>
+              <option value="resolved">✅ Resolved</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('incident-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveIncident()">💾 Save Incident</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIGHWAY STATUS MODAL -->
+<div class="modal-overlay" id="highway-modal">
+  <div class="modal" style="width:500px;">
+    <div class="modal-header">
+      <div class="modal-title" id="hw-modal-title">Update Highway Status</div>
+      <button class="modal-close" onclick="closeModal('highway-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="hw-edit-id">
+      <div class="form-grid full">
+        <div class="form-group full">
+          <label class="form-label">Highway Status<span class="req">*</span></label>
+          <select class="form-input" id="hw-status">
+            <option value="open">✅ Open — खुला</option>
+            <option value="caution">⚠️ Caution — सावधान</option>
+            <option value="closed">🚫 Closed — बन्द</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Status Note (shown in portal)</label>
+          <textarea class="form-input" id="hw-note" placeholder="Reason for status change..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Weather Conditions</label>
+          <input type="text" class="form-input" id="hw-weather" placeholder="e.g. 🌧️ Heavy rain forecast until 6 PM">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Travel Time Update</label>
+          <input type="text" class="form-input" id="hw-duration" placeholder="e.g. 8+ hrs due to landslide">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('highway-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveHighwayStatus()">💾 Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALERT MODAL -->
+<div class="modal-overlay" id="alert-modal">
+  <div class="modal" style="width:480px;">
+    <div class="modal-header">
+      <div class="modal-title">Add Ticker Alert</div>
+      <button class="modal-close" onclick="closeModal('alert-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid full">
+        <div class="form-group full">
+          <label class="form-label">Alert Message (Nepali)<span class="req">*</span></label>
+          <textarea class="form-input" id="alert-np" placeholder="नेपालीमा सूचना..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Alert Message (English)</label>
+          <textarea class="form-input" id="alert-en" placeholder="English message..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-input" id="alert-priority">
+            <option value="high">🔴 High</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Expires</label>
+          <input type="datetime-local" class="form-input" id="alert-expires">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('alert-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAlert()">📢 Publish Alert</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════
+// DATA STORE (localStorage)
+// ═══════════════════════════════
+var STORE_KEY = 'sadaksaaf_data';
+
+var DEFAULT_HIGHWAYS = [
+  {id:'prithvi',np:'पृथ्वी राजमार्ग',en:'Prithvi Highway',num:'H05',from:'Kathmandu',to:'Pokhara',dist:'200 km',status:'caution',dur:'6–7 hrs',weather:'🌧️ Heavy rain forecast'},
+  {id:'tribhuvan',np:'त्रिभुवन राजमार्ग',en:'Tribhuvan Highway',num:'H01',from:'Kathmandu',to:'Birgunj',dist:'160 km',status:'closed',dur:'बन्द',weather:'⛈️ Active storm'},
+  {id:'mahendra',np:'महेन्द्र राजमार्ग',en:'Mahendra Hwy (E-W)',num:'H01',from:'Kakarbhitta',to:'Mahendranagar',dist:'1,027 km',status:'open',dur:'18–20 hrs',weather:'⛅ Partly cloudy'},
+  {id:'araniko',np:'अरनिको राजमार्ग',en:'Araniko Highway',num:'H08',from:'Kathmandu',to:'Kodari',dist:'114 km',status:'caution',dur:'4–5 hrs',weather:'🌧️ Moderate rain'},
+  {id:'siddhartha',np:'सिद्धार्थ राजमार्ग',en:'Siddhartha Highway',num:'H04',from:'Pokhara',to:'Sunauli',dist:'175 km',status:'open',dur:'4–5 hrs',weather:'☁️ Overcast'},
+  {id:'bp',np:'बीपी कोइराला राजमार्ग',en:'BP Koirala Highway',num:'H06',from:'Hetauda',to:'Dharan',dist:'264 km',status:'caution',dur:'6–8 hrs',weather:'🌧️ Rain residual'},
+  {id:'fasttrack',np:'काठमाडौं–हेटौंडा द्रुतमार्ग',en:'KTM–Hetauda Fast Track',num:'H02',from:'Kathmandu',to:'Hetauda',dist:'76 km',status:'open',dur:'1.5 hrs',weather:'🌥️ Overcast'},
+  {id:'narayanghat-butwal',np:'नारायणगढ–बुटवल राजमार्ग',en:'Narayanghat–Butwal Hwy',num:'H03',from:'Narayanghat',to:'Butwal',dist:'115 km',status:'open',dur:'2–3 hrs',weather:'🌤️ Partly sunny'},
+  {id:'pokhara-baglung',np:'पोखरा–बागलुङ राजमार्ग',en:'Pokhara–Baglung Highway',num:'H-PB',from:'Pokhara',to:'Baglung',dist:'75 km',status:'open',dur:'2–3 hrs',weather:'🌧️ Moderate rain'},
+  {id:'koshi',np:'कोशी राजमार्ग',en:'Koshi Highway',num:'H10',from:'Itahari',to:'Taplejung',dist:'300 km',status:'caution',dur:'8–10 hrs',weather:'🌧️ Heavy rain north'},
+  {id:'madan-bhandari',np:'मदन भण्डारी राजमार्ग',en:'Madan Bhandari Highway',num:'H-MB',from:'Kathmandu',to:'Khurkot',dist:'105 km',status:'closed',dur:'निर्माणाधीन',weather:'🌧️ Moderate rain'}
+];
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e){}
+  return {highways: DEFAULT_HIGHWAYS, incidents: [], alerts: [], log: []};
+}
+
+function saveData(data) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  var ind = document.getElementById('save-indicator');
+  ind.classList.add('show');
+  setTimeout(function(){ ind.classList.remove('show'); }, 2000);
+}
+
+function getData() { return loadData(); }
+
+// ═══════════════════════════════
+// NAV
+// ═══════════════════════════════
+var currentPage = 'dashboard';
+
+function showPage(page, el) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  renderPage(page);
+}
+
+function renderPage(page) {
+  var pages = {
+    dashboard: renderDashboard,
+    incidents: renderIncidents,
+    highways: renderHighways,
+    alerts: renderAlerts,
+    quickpost: renderQuickPost,
+    log: renderLog
+  };
+  if(pages[page]) pages[page]();
+  updateNavCounts();
+}
+
+// ═══════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════
+function renderDashboard() {
+  var d = getData();
+  var open = d.highways.filter(function(h){ return h.status==='open'; }).length;
+  var caution = d.highways.filter(function(h){ return h.status==='caution'; }).length;
+  var closed = d.highways.filter(function(h){ return h.status==='closed'; }).length;
+  var activeInc = d.incidents.filter(function(i){ return i.status!=='resolved'; }).length;
+
+  var recentInc = d.incidents.slice(-5).reverse();
+  var incHtml = recentInc.length === 0
+    ? '<div class="empty"><div class="empty-icon">⚡</div><div class="empty-title">No incidents yet</div><div class="empty-sub">Add your first incident below</div></div>'
+    : recentInc.map(function(inc){ return incRow(inc, true); }).join('');
+
+  document.getElementById('main-content').innerHTML =
+    '<div class="page-header"><div><div class="page-title">Dashboard Overview</div><div class="page-sub">Real-time status of Nepal\'s highways</div></div>'
+    +'<button class="btn btn-primary" onclick="openIncidentModal()">⚡ Add Incident</button></div>'
+
+    +'<div class="stats-row">'
+    +'<div class="stat-card"><div class="stat-card-label">Open Highways</div><div class="stat-card-num" style="color:#22c55e">'+open+'</div><div class="stat-card-sub">of '+d.highways.length+' total</div></div>'
+    +'<div class="stat-card"><div class="stat-card-label">Caution</div><div class="stat-card-num" style="color:#f59e0b">'+caution+'</div><div class="stat-card-sub">reduced speed zones</div></div>'
+    +'<div class="stat-card"><div class="stat-card-label">Closed</div><div class="stat-card-num" style="color:#ef4444">'+closed+'</div><div class="stat-card-sub">fully blocked</div></div>'
+    +'<div class="stat-card"><div class="stat-card-label">Active Incidents</div><div class="stat-card-num" style="color:#a855f7">'+activeInc+'</div><div class="stat-card-sub">awaiting resolution</div></div>'
+    +'</div>'
+
+    +'<div class="table-wrap">'
+    +'<div class="table-header"><div class="table-title">⚡ Recent Incidents</div>'
+    +'<button class="btn btn-primary btn-sm" onclick="showPage(\'incidents\',null);document.querySelectorAll(\'.nav-item\')[1].classList.add(\'active\')">View All →</button></div>'
+    +incHtml+'</div>';
+}
+
+// ═══════════════════════════════
+// INCIDENTS
+// ═══════════════════════════════
+function renderIncidents() {
+  var d = getData();
+  var html = '<div class="page-header"><div><div class="page-title">⚡ Incident Management</div><div class="page-sub">Create and manage road incidents, blockages, floods, landslides</div></div>'
+    +'<button class="btn btn-primary" onclick="openIncidentModal()">+ Add Incident</button></div>';
+
+  var tabs = '<div class="tabs">'
+    +'<div class="tab active" id="tab-all" onclick="filterIncTab(\'all\')">All ('+d.incidents.length+')</div>'
+    +'<div class="tab" id="tab-active" onclick="filterIncTab(\'active\')">Active ('+d.incidents.filter(function(i){return i.status==='active';}).length+')</div>'
+    +'<div class="tab" id="tab-resolved" onclick="filterIncTab(\'resolved\')">Resolved ('+d.incidents.filter(function(i){return i.status==='resolved';}).length+')</div>'
+    +'</div>';
+
+  var tableHtml = '<div class="table-wrap"><div class="table-header">'
+    +'<div class="table-title">All Incidents</div>'
+    +'<div class="table-search"><span class="table-search-icon">🔍</span><input type="text" placeholder="Search incidents..." id="inc-search" oninput="filterIncSearch(this.value)"></div>'
+    +'</div>';
+
+  if(d.incidents.length === 0) {
+    tableHtml += '<div class="empty"><div class="empty-icon">⚡</div><div class="empty-title">No incidents yet</div><div class="empty-sub">Click "Add Incident" to create your first one</div></div>';
+  } else {
+    tableHtml += '<table><thead><tr><th>Type</th><th>Location</th><th>Highway</th><th>Severity</th><th>Status</th><th>Reported</th><th>Actions</th></tr></thead><tbody id="inc-tbody">'
+      + d.incidents.slice().reverse().map(function(inc){ return incRow(inc, false); }).join('')
+      +'</tbody></table>';
+  }
+  tableHtml += '</div>';
+
+  document.getElementById('main-content').innerHTML = html + tabs + tableHtml;
+}
+
+function incRow(inc, compact) {
+  var typeEmoji = {landslide:'🌊',flood:'💧',roadblock:'🚧',accident:'🚗',construction:'🏗️',bridge:'🌉',weather:'⛈️',other:'📌'};
+  var sevColor = {critical:'#dc2626',major:'#d97706',minor:'#eab308',info:'#3b82f6'};
+  var statusHtml = {
+    active:'<span class="status-pill s-closed">🔴 Active</span>',
+    monitoring:'<span class="status-pill s-caution">🟡 Monitoring</span>',
+    clearing:'<span class="status-pill s-partial">🟠 Clearing</span>',
+    resolved:'<span class="status-pill s-open">✅ Resolved</span>'
+  };
+  var hw = DEFAULT_HIGHWAYS.find(function(h){ return h.id===inc.highway; });
+  var hwName = hw ? hw.en : inc.highway;
+  var loc = inc.from + (inc.to ? ' → '+inc.to : '') + (inc.km ? ' ('+inc.km+')' : '');
+  var time = inc.time ? new Date(inc.time).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+
+  if(compact) {
+    return '<div style="padding:12px 16px;border-bottom:1px solid #0d1a2e;display:flex;align-items:center;gap:12px">'
+      +'<div style="font-size:18px">'+(typeEmoji[inc.type]||'📌')+'</div>'
+      +'<div style="flex:1"><div style="font-size:13px;font-weight:600;color:#e2e8f0;font-family:Mukta,sans-serif">'+inc.descNp+'</div>'
+      +'<div style="font-size:11px;color:#3d5570;margin-top:2px">'+hwName+' · '+loc+' · '+time+'</div></div>'
+      +(statusHtml[inc.status]||'')+'</div>';
+  }
+  return '<tr data-id="'+inc.id+'">'
+    +'<td>'+(typeEmoji[inc.type]||'📌')+' '+capitalize(inc.type)+'</td>'
+    +'<td style="font-family:Mukta,sans-serif">'+loc+'</td>'
+    +'<td style="font-size:11px;color:#64748b">'+hwName+'</td>'
+    +'<td><div style="display:flex;align-items:center;gap:5px"><div class="severity-dot" style="background:'+(sevColor[inc.severity]||'#888')+'"></div>'+capitalize(inc.severity||'')+'</div></td>'
+    +'<td>'+(statusHtml[inc.status]||'')+'</td>'
+    +'<td style="font-size:11px;color:#475569">'+time+'</td>'
+    +'<td><div class="actions">'
+    +'<button class="btn btn-ghost btn-sm" onclick="editIncident(\''+inc.id+'\')">✏️</button>'
+    +'<button class="btn btn-success btn-sm" onclick="resolveIncident(\''+inc.id+'\')" title="Mark resolved">✅</button>'
+    +'<button class="btn btn-danger btn-sm" onclick="deleteIncident(\''+inc.id+'\')">🗑️</button>'
+    +'</div></td></tr>';
+}
+
+function filterIncSearch(q) {
+  var rows = document.querySelectorAll('#inc-tbody tr');
+  rows.forEach(function(r){ r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; });
+}
+
+function filterIncTab(tab) {
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('tab-'+tab).classList.add('active');
+  var rows = document.querySelectorAll('#inc-tbody tr');
+  rows.forEach(function(r){
+    if(tab==='all'){ r.style.display=''; return; }
+    var d = getData();
+    var inc = d.incidents.find(function(i){ return i.id===r.getAttribute('data-id'); });
+    r.style.display = inc && inc.status===tab ? '' : 'none';
+  });
+}
+
+// ═══════════════════════════════
+// HIGHWAYS
+// ═══════════════════════════════
+function renderHighways() {
+  var d = getData();
+  var statusColor = {open:'#16a34a',caution:'#d97706',closed:'#dc2626'};
+  var statusBadge = {
+    open:'<span class="status-pill s-open">✅ Open</span>',
+    caution:'<span class="status-pill s-caution">⚠️ Caution</span>',
+    closed:'<span class="status-pill s-closed">🚫 Closed</span>'
+  };
+
+  var html = '<div class="page-header"><div><div class="page-title">🛣️ Highway Management</div><div class="page-sub">Update status, weather, and travel time for each highway</div></div></div>';
+
+  html += d.highways.map(function(hw){
+    return '<div class="hw-card">'
+      +'<div class="hw-color" style="background:'+(statusColor[hw.status]||'#555')+'"></div>'
+      +'<div class="hw-info">'
+      +'<div class="hw-name">'+hw.np+'</div>'
+      +'<div class="hw-meta">'+hw.num+' · '+hw.en+' &nbsp;·&nbsp; '+hw.from+' → '+hw.to+' &nbsp;·&nbsp; '+hw.dist+'</div>'
+      +(hw.weather ? '<div style="font-size:11px;color:#3d5570;margin-top:3px">'+hw.weather+'</div>' : '')
+      +(hw.note ? '<div style="font-size:11px;color:#f59e0b;margin-top:2px">📌 '+hw.note+'</div>' : '')
+      +'</div>'
+      +'<div class="hw-status">'+(statusBadge[hw.status]||'')+'</div>'
+      +'<div class="hw-actions">'
+      +'<button class="btn btn-ghost btn-sm" onclick="editHighway(\''+hw.id+'\')">✏️ Update</button>'
+      +'<button class="btn btn-primary btn-sm" onclick="openIncidentModal(\''+hw.id+'\')">⚡ Add Incident</button>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// ═══════════════════════════════
+// ALERTS
+// ═══════════════════════════════
+function renderAlerts() {
+  var d = getData();
+  var html = '<div class="page-header"><div><div class="page-title">📢 Ticker Alerts</div><div class="page-sub">Manage the scrolling alert banner on the public portal</div></div>'
+    +'<button class="btn btn-primary" onclick="openAlertModal()">+ Add Alert</button></div>';
+
+  if(d.alerts.length === 0) {
+    html += '<div class="table-wrap"><div class="empty"><div class="empty-icon">📢</div><div class="empty-title">No alerts yet</div><div class="empty-sub">Add ticker alerts that scroll across the portal</div></div></div>';
+  } else {
+    var prioColor = {high:'red',medium:'amber',low:'green'};
+    html += d.alerts.map(function(a,i){
+      return '<div class="alert-card '+(prioColor[a.priority]||'amber')+'">'
+        +'<div class="alert-body">'
+        +'<div class="alert-title">'+a.np+'</div>'
+        +(a.en ? '<div class="alert-meta">EN: '+a.en+'</div>' : '')
+        +'<div class="alert-meta" style="margin-top:4px">Priority: '+a.priority+' &nbsp;·&nbsp; Added: '+new Date(a.created).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</div>'
+        +'</div>'
+        +'<div style="display:flex;flex-direction:column;gap:4px">'
+        +'<button class="btn btn-danger btn-sm" onclick="deleteAlert('+i+')">🗑️</button>'
+        +'</div></div>';
+    }).join('');
+  }
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// ═══════════════════════════════
+// QUICK POST
+// ═══════════════════════════════
+function renderQuickPost() {
+  document.getElementById('main-content').innerHTML =
+    '<div class="page-header"><div><div class="page-title">⚡ Quick Post</div><div class="page-sub">Rapidly post a new incident without filling all fields</div></div></div>'
+    +'<div style="max-width:540px;">'
+    +'<div class="table-wrap" style="padding:22px;">'
+    +'<div class="form-section-title" style="margin-bottom:16px">🚨 Fast Incident Report</div>'
+    +'<div class="form-grid full">'
+    +'<div class="form-group">'
+    +'<label class="form-label">Highway<span class="req">*</span></label>'
+    +'<select class="form-input" id="qp-highway" onchange="populateQPLocations()"></select>'
+    +'</div>'
+    +'<div class="form-group">'
+    +'<label class="form-label">Type<span class="req">*</span></label>'
+    +'<select class="form-input" id="qp-type">'
+    +'<option value="landslide">🌊 Landslide / पहिरो</option>'
+    +'<option value="flood">💧 Flood / बाढी</option>'
+    +'<option value="roadblock">🚧 Road Block</option>'
+    +'<option value="accident">🚗 Accident</option>'
+    +'<option value="construction">🏗️ Construction</option>'
+    +'<option value="weather">⛈️ Weather</option>'
+    +'<option value="other">📌 Other</option>'
+    +'</select>'
+    +'</div>'
+    +'<div class="form-group">'
+    +'<label class="form-label">From Location<span class="req">*</span></label>'
+    +'<input type="text" class="form-input" id="qp-from" placeholder="e.g. Dhulikhel">'
+    +'</div>'
+    +'<div class="form-group">'
+    +'<label class="form-label">To Location</label>'
+    +'<input type="text" class="form-input" id="qp-to" placeholder="e.g. Sindhuli (optional)">'
+    +'</div>'
+    +'<div class="form-group full">'
+    +'<label class="form-label">Quick Note<span class="req">*</span></label>'
+    +'<textarea class="form-input" id="qp-note" style="min-height:60px" placeholder="Brief description in Nepali or English..."></textarea>'
+    +'</div>'
+    +'<div class="form-group">'
+    +'<label class="form-label">Severity</label>'
+    +'<select class="form-input" id="qp-severity">'
+    +'<option value="critical">🔴 Critical</option>'
+    +'<option value="major">🟠 Major</option>'
+    +'<option value="minor">🟡 Minor</option>'
+    +'</select>'
+    +'</div>'
+    +'<div class="form-group">'
+    +'<label class="form-label">Set Highway Status</label>'
+    +'<select class="form-input" id="qp-hw-status">'
+    +'<option value="">No change</option>'
+    +'<option value="caution">⚠️ Caution</option>'
+    +'<option value="closed">🚫 Closed</option>'
+    +'<option value="open">✅ Open</option>'
+    +'</select>'
+    +'</div>'
+    +'</div>'
+    +'<button class="btn btn-primary" style="margin-top:16px;width:100%;justify-content:center;padding:10px;" onclick="quickPost()">⚡ Publish Incident Now</button>'
+    +'</div></div>';
+
+  populateHighwaySelects();
+}
+
+function quickPost() {
+  var hw = document.getElementById('qp-highway').value;
+  var type = document.getElementById('qp-type').value;
+  var from = document.getElementById('qp-from').value.trim();
+  var to = document.getElementById('qp-to').value.trim();
+  var note = document.getElementById('qp-note').value.trim();
+  var sev = document.getElementById('qp-severity').value;
+  var hwStatus = document.getElementById('qp-hw-status').value;
+
+  if(!hw || !from || !note) { showToast('Please fill required fields', 'error'); return; }
+
+  var d = getData();
+  var inc = {
+    id: 'inc_'+Date.now(),
+    highway: hw, type: type,
+    from: from, to: to, km: '',
+    severity: sev,
+    descNp: note, descEn: '',
+    time: new Date().toISOString(),
+    reporter: 'Admin',
+    status: 'active'
+  };
+
+  d.incidents.push(inc);
+
+  if(hwStatus) {
+    var hwObj = d.highways.find(function(h){ return h.id===hw; });
+    if(hwObj) hwObj.status = hwStatus;
+  }
+
+  addLog(d, 'Quick post: '+type+' on '+hw+' at '+from);
+  saveData(d);
+  updateNavCounts();
+  showToast('✅ Incident published successfully!', 'success');
+
+  document.getElementById('qp-from').value='';
+  document.getElementById('qp-to').value='';
+  document.getElementById('qp-note').value='';
+  document.getElementById('qp-hw-status').value='';
+}
+
+// ═══════════════════════════════
+// LOG
+// ═══════════════════════════════
+function renderLog() {
+  var d = getData();
+  var html = '<div class="page-header"><div><div class="page-title">📋 Activity Log</div><div class="page-sub">All admin actions are recorded here</div></div>'
+    +'<button class="btn btn-danger btn-sm" onclick="clearLog()">Clear Log</button></div>';
+
+  if(!d.log || d.log.length===0) {
+    html += '<div class="table-wrap"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No activity yet</div></div></div>';
+  } else {
+    html += '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th></tr></thead><tbody>'
+      + d.log.slice().reverse().map(function(l){
+          return '<tr><td style="font-size:11px;color:#475569;white-space:nowrap">'+new Date(l.time).toLocaleString()+'</td><td>'+l.action+'</td></tr>';
+        }).join('')
+      +'</tbody></table></div>';
+  }
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function clearLog() {
+  var d = getData(); d.log = []; saveData(d);
+  showToast('Log cleared', 'success'); renderLog();
+}
+
+function addLog(d, action) {
+  if(!d.log) d.log = [];
+  d.log.push({time: new Date().toISOString(), action: action});
+  if(d.log.length > 200) d.log = d.log.slice(-200);
+}
+
+// ═══════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════
+function openIncidentModal(hwId) {
+  populateHighwaySelects();
+  document.getElementById('modal-title').textContent = 'Add Incident';
+  document.getElementById('inc-edit-id').value = '';
+  document.getElementById('inc-highway').value = hwId || '';
+  document.getElementById('inc-severity').value = 'major';
+  document.getElementById('inc-type').value = 'landslide';
+  document.getElementById('inc-from').value = '';
+  document.getElementById('inc-to').value = '';
+  document.getElementById('inc-km').value = '';
+  document.getElementById('inc-hw-status').value = '';
+  document.getElementById('inc-desc-np').value = '';
+  document.getElementById('inc-desc-en').value = '';
+  document.getElementById('inc-time').value = new Date().toISOString().slice(0,16);
+  document.getElementById('inc-clearance').value = '';
+  document.getElementById('inc-reporter').value = 'DoR Field Team';
+  document.getElementById('inc-status').value = 'active';
+  document.getElementById('incident-modal').classList.add('open');
+}
+
+function editIncident(id) {
+  var d = getData();
+  var inc = d.incidents.find(function(i){ return i.id===id; });
+  if(!inc) return;
+  populateHighwaySelects();
+  document.getElementById('modal-title').textContent = 'Edit Incident';
+  document.getElementById('inc-edit-id').value = id;
+  document.getElementById('inc-highway').value = inc.highway;
+  document.getElementById('inc-severity').value = inc.severity;
+  document.getElementById('inc-type').value = inc.type;
+  document.getElementById('inc-from').value = inc.from;
+  document.getElementById('inc-to').value = inc.to || '';
+  document.getElementById('inc-km').value = inc.km || '';
+  document.getElementById('inc-hw-status').value = inc.hwStatus || '';
+  document.getElementById('inc-desc-np').value = inc.descNp;
+  document.getElementById('inc-desc-en').value = inc.descEn || '';
+  document.getElementById('inc-time').value = inc.time ? inc.time.slice(0,16) : '';
+  document.getElementById('inc-clearance').value = inc.clearance ? inc.clearance.slice(0,16) : '';
+  document.getElementById('inc-reporter').value = inc.reporter || '';
+  document.getElementById('inc-status').value = inc.status;
+  document.getElementById('incident-modal').classList.add('open');
+}
+
+function saveIncident() {
+  var hw = document.getElementById('inc-highway').value;
+  var from = document.getElementById('inc-from').value.trim();
+  var descNp = document.getElementById('inc-desc-np').value.trim();
+  if(!hw||!from||!descNp){ showToast('Please fill required fields (*)', 'error'); return; }
+
+  var d = getData();
+  var editId = document.getElementById('inc-edit-id').value;
+  var hwStatus = document.getElementById('inc-hw-status').value;
+
+  var inc = {
+    id: editId || 'inc_'+Date.now(),
+    highway: hw,
+    severity: document.getElementById('inc-severity').value,
+    type: document.getElementById('inc-type').value,
+    from: from,
+    to: document.getElementById('inc-to').value.trim(),
+    km: document.getElementById('inc-km').value.trim(),
+    hwStatus: hwStatus,
+    descNp: descNp,
+    descEn: document.getElementById('inc-desc-en').value.trim(),
+    time: document.getElementById('inc-time').value || new Date().toISOString(),
+    clearance: document.getElementById('inc-clearance').value,
+    reporter: document.getElementById('inc-reporter').value,
+    status: document.getElementById('inc-status').value
+  };
+
+  if(editId) {
+    var idx = d.incidents.findIndex(function(i){ return i.id===editId; });
+    if(idx>-1) d.incidents[idx] = inc;
+    addLog(d, 'Edited incident: '+descNp.substring(0,50));
+  } else {
+    d.incidents.push(inc);
+    addLog(d, 'Added incident: '+descNp.substring(0,50)+' on '+hw);
+  }
+
+  if(hwStatus) {
+    var hwObj = d.highways.find(function(h){ return h.id===hw; });
+    if(hwObj){ hwObj.status=hwStatus; addLog(d,'Updated '+hw+' status to '+hwStatus); }
+  }
+
+  saveData(d);
+  closeModal('incident-modal');
+  updateNavCounts();
+  showToast(editId ? '✅ Incident updated' : '✅ Incident added', 'success');
+  renderPage(currentPage);
+}
+
+function resolveIncident(id) {
+  var d = getData();
+  var inc = d.incidents.find(function(i){ return i.id===id; });
+  if(inc){ inc.status='resolved'; addLog(d,'Resolved incident: '+inc.descNp.substring(0,40)); saveData(d); showToast('✅ Marked as resolved','success'); updateNavCounts(); renderPage(currentPage); }
+}
+
+function deleteIncident(id) {
+  if(!confirm('Delete this incident?')) return;
+  var d = getData();
+  var inc = d.incidents.find(function(i){ return i.id===id; });
+  d.incidents = d.incidents.filter(function(i){ return i.id!==id; });
+  addLog(d, 'Deleted incident: '+(inc?inc.descNp.substring(0,40):''));
+  saveData(d); updateNavCounts(); showToast('🗑️ Incident deleted','success'); renderPage(currentPage);
+}
+
+function editHighway(id) {
+  var d = getData();
+  var hw = d.highways.find(function(h){ return h.id===id; });
+  if(!hw) return;
+  document.getElementById('hw-modal-title').textContent = 'Update: '+hw.np;
+  document.getElementById('hw-edit-id').value = id;
+  document.getElementById('hw-status').value = hw.status;
+  document.getElementById('hw-note').value = hw.note || '';
+  document.getElementById('hw-weather').value = hw.weather || '';
+  document.getElementById('hw-duration').value = hw.dur || '';
+  document.getElementById('highway-modal').classList.add('open');
+}
+
+function saveHighwayStatus() {
+  var id = document.getElementById('hw-edit-id').value;
+  var d = getData();
+  var hw = d.highways.find(function(h){ return h.id===id; });
+  if(!hw) return;
+  hw.status = document.getElementById('hw-status').value;
+  hw.note = document.getElementById('hw-note').value.trim();
+  hw.weather = document.getElementById('hw-weather').value.trim();
+  hw.dur = document.getElementById('hw-duration').value.trim();
+  addLog(d, 'Updated highway '+id+' status to '+hw.status);
+  saveData(d);
+  closeModal('highway-modal');
+  showToast('✅ Highway status updated','success');
+  renderPage(currentPage);
+}
+
+function openAlertModal() {
+  document.getElementById('alert-np').value='';
+  document.getElementById('alert-en').value='';
+  document.getElementById('alert-priority').value='high';
+  document.getElementById('alert-expires').value='';
+  document.getElementById('alert-modal').classList.add('open');
+}
+
+function saveAlert() {
+  var np = document.getElementById('alert-np').value.trim();
+  if(!np){ showToast('Please enter alert message','error'); return; }
+  var d = getData();
+  d.alerts.push({
+    np: np,
+    en: document.getElementById('alert-en').value.trim(),
+    priority: document.getElementById('alert-priority').value,
+    expires: document.getElementById('alert-expires').value,
+    created: new Date().toISOString()
+  });
+  addLog(d, 'Added alert: '+np.substring(0,50));
+  saveData(d);
+  closeModal('alert-modal');
+  showToast('📢 Alert published','success');
+  updateNavCounts();
+  renderPage(currentPage);
+}
+
+function deleteAlert(idx) {
+  var d = getData();
+  d.alerts.splice(idx,1);
+  saveData(d); updateNavCounts(); showToast('🗑️ Alert removed','success'); renderPage(currentPage);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function populateHighwaySelects() {
+  var d = getData();
+  var opts = d.highways.map(function(h){ return '<option value="'+h.id+'">'+h.en+' ('+h.from+' → '+h.to+')</option>'; }).join('');
+  var sels = ['inc-highway','qp-highway'];
+  sels.forEach(function(s){ var el=document.getElementById(s); if(el) el.innerHTML='<option value="">Select highway...</option>'+opts; });
+}
+
+// ═══════════════════════════════
+// UTILS
+// ═══════════════════════════════
+function updateNavCounts() {
+  var d = getData();
+  var activeInc = d.incidents.filter(function(i){ return i.status!=='resolved'; }).length;
+  var el = document.getElementById('nav-inc-count');
+  if(el) el.textContent = activeInc;
+  var al = document.getElementById('nav-alert-count');
+  if(al) al.textContent = d.alerts.length;
+  var hl = document.getElementById('nav-hw-count');
+  if(hl) hl.textContent = d.highways.length;
+}
+
+function capitalize(s) { return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast '+(type||'');
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+
+function exportData() {
+  var d = getData();
+  var blob = new Blob([JSON.stringify(d,null,2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sadaksaaf-data-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  showToast('📤 Data exported', 'success');
+}
+
+// Close modals on overlay click
+['incident-modal','highway-modal','alert-modal'].forEach(function(id){
+  document.getElementById(id).addEventListener('click', function(e){ if(e.target===this) closeModal(id); });
+});
+
+// INIT
+renderPage('dashboard');
+updateNavCounts();
+populateHighwaySelects();
+</script>
+</body>
+</html>
